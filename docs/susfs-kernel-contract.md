@@ -84,8 +84,19 @@ never produces. 2.3.0 hid this by answering from `backup_sepolicy` and hardcodin
 2.4.0 `fs/susfs.c` defines `susfs_switch_to_ksu_domain()` and `susfs_restore_creds()`
 outside every `#ifdef`, and only the priority-filter code calls them. Without the option
 they are unused, and `-Werror=unused-function` fails the build on `fs/susfs.o`.
-The kernel supports the priority UID filter, but ksud and Manager do not provide an
-interface for configuring it.
+ksud exposes the priority UID filter when the control protocol is compatible and
+the provider advertises `CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER`. Built-in and LKM
+providers use the same command and payload; ksud reports a write as applied only
+when the provider returns success in the payload.
+
+For userspace controls, keep capability checks, command selection, and parameter
+validation aligned. Build type and release labels describe the provider; a
+shared ABI uses the same rules on all providers. A control with no read-only
+advertisement, such as the AVC toggle supercall, can stay unconfirmed until an
+explicit apply returns a receipt. Checking status must not change kernel state.
+Open redirect accepts UID schemes 0 through 4 on the audited ABI. Dynamic kstat
+full clone requires the writable `susfs_kstat` proc control. The audited ordinary
+update supercalls do not preserve the full pre-mount snapshot.
 
 ## Checking a new patch set
 
