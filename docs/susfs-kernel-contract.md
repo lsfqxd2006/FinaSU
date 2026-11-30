@@ -35,6 +35,17 @@ The contract has two directions:
 them; the kernel-side patch carries its own copies in `security/selinux/selinuxfs.c`
 and `security/selinux/hooks.c`. Keeping them exported is harmless.
 
+### SELinux hook selection
+
+The build checks the SELinux context, access and `setprocattr` entry points
+independently of the syscall hook backend. If all three SUSFS entries are
+present, the feature uses the kernel's inline path.
+If the source uses the recognized native entries and has no signs of a partial
+integration, the same feature can use FinaSU's existing runtime hooks. Partial
+or unrecognized integrations leave `selinux_hide` unregistered. Runtime setup
+errors are returned to the caller rather than reported as enabled. This does
+not add support for older SELinux interfaces.
+
 ## Call sites this tree must provide
 
 | Call site | 2.3.0 | 2.4.0 |
@@ -95,8 +106,11 @@ shared ABI uses the same rules on all providers. A control with no read-only
 advertisement, such as the AVC toggle supercall, can stay unconfirmed until an
 explicit apply returns a receipt. Checking status must not change kernel state.
 Open redirect accepts UID schemes 0 through 4 on the audited ABI. Dynamic kstat
-full clone requires the writable `susfs_kstat` proc control. The audited ordinary
-update supercalls do not preserve the full pre-mount snapshot.
+full clone uses the add payload flags on the integrated GKI control ABI. Its
+update preserves those flags and the recorded link count, but refreshes size
+from the retargeted inode. On the audited LKM ABI, the ordinary update selects
+normal mode regardless of payload flags; full clone requires the writable
+`susfs_kstat` proc control and its dedicated update command.
 
 ## Checking a new patch set
 
