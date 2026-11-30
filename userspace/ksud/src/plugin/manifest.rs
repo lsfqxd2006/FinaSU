@@ -56,6 +56,8 @@ struct RawManifest {
     #[serde(default)]
     name: String,
     #[serde(default)]
+    names: BTreeMap<String, String>,
+    #[serde(default)]
     author: String,
     #[serde(default)]
     version: String,
@@ -86,6 +88,7 @@ struct RawManifest {
 pub struct PluginManifest {
     pub id: String,
     pub name: String,
+    pub names: BTreeMap<String, String>,
     pub author: String,
     pub version: String,
     pub description: String,
@@ -200,6 +203,7 @@ pub fn parse_manifest(bytes: &[u8], expected_id: Option<&str>) -> Result<PluginM
     Ok(PluginManifest {
         id: raw.id,
         name: raw.name,
+        names: raw.names,
         author: raw.author,
         version: raw.version,
         description: raw.description,

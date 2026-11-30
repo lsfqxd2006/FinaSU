@@ -19,6 +19,7 @@ use crate::defs;
 pub struct PluginInfo {
     pub id: String,
     pub name: String,
+    pub names: BTreeMap<String, String>,
     pub author: String,
     pub version: String,
     pub description: String,
@@ -191,6 +192,7 @@ fn inspect(path: &Path, id: &str) -> PluginInfo {
         Ok(manifest) => PluginInfo {
             id: manifest.id,
             name: manifest.name,
+            names: manifest.names,
             author: manifest.author,
             version: manifest.version,
             description: manifest.description,
@@ -209,6 +211,7 @@ fn inspect(path: &Path, id: &str) -> PluginInfo {
         Err(error) => PluginInfo {
             id: id.to_owned(),
             name: String::new(),
+            names: BTreeMap::new(),
             author: String::new(),
             version: String::new(),
             description: String::new(),
@@ -304,6 +307,7 @@ mod tests {
         PluginInfo {
             id: id.to_owned(),
             name: String::new(),
+            names: BTreeMap::new(),
             author: String::new(),
             version: String::new(),
             description: String::new(),
