@@ -73,6 +73,7 @@
     <string name="home_mount_builtin_vfs">Built-in (VFS)</string>
     <string name="superuser">Superuser</string>
     <string name="sulog_log_files">Log files</string>
+    <string name="sulog_search_hint">Search logs</string>
     <string name="sulog_failed_to_load">Failed to load SU log</string>
     <string name="sulog_disabled_title">SU log is not enabled</string>
     <string name="sulog_unsupported_title">SU log is unsupported</string>
@@ -506,6 +507,8 @@
     <string name="settings_stats_top_layout_grid">GridUI</string>
     <string name="settings_home_hide_status_tag">Hide status tag</string>
     <string name="settings_home_hide_status_tag_summary">Hide the running-mode tag on the home status card.</string>
+    <string name="settings_home_badge">Fun badge</string>
+    <string name="settings_home_badge_summary">Change how the running mode is shown on the home screen, just for fun.</string>
     <string name="settings_section_layout">Layout</string>
     <string name="settings_support_links">Home bottom card</string>
     <string name="settings_support_links_summary">Choose what appears at the bottom of the home screen.</string>

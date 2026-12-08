@@ -20,6 +20,7 @@ import me.weishu.kernelsu.data.model.SuiStatus
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.FolkMountMode
 import me.weishu.kernelsu.data.model.HomeLayoutStyle
+import me.weishu.kernelsu.data.model.HomeBadge
 import me.weishu.kernelsu.data.model.LayoutVariant
 import me.weishu.kernelsu.data.model.SupportLinksStyle
 import me.weishu.kernelsu.data.repository.SettingsRepository
@@ -173,6 +174,8 @@ class SettingsViewModel(
                     homeLayoutStyle = homeLayoutStyle,
                     statsTopLayout = statsTopLayout,
                     listWorkingCardModeHidden = listWorkingCardModeHidden,
+                    homeBadge = repo.homeBadge,
+                    homeBadgeText = repo.homeBadgeText,
                     supportLinksStyle = supportLinksStyle,
                     supportLinksCustomTitle = supportLinksCustomTitle,
                     supportLinksCustomSubtitle = supportLinksCustomSubtitle,
@@ -377,6 +380,11 @@ class SettingsViewModel(
     fun setListWorkingCardModeHidden(hidden: Boolean) {
         repo.listWorkingCardModeHidden = hidden
         _uiState.update { it.copy(listWorkingCardModeHidden = hidden) }
+    }
+
+    fun setHomeBadge(badge: HomeBadge, customText: String) {
+        repo.setHomeBadge(badge, customText)
+        _uiState.update { it.copy(homeBadge = badge, homeBadgeText = repo.homeBadgeText) }
     }
 
     fun setSupportLinksStyle(style: String) {
