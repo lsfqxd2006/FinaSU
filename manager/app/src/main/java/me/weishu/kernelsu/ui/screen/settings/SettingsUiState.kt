@@ -10,6 +10,7 @@ import me.weishu.kernelsu.data.model.FeatureChange
 import me.weishu.kernelsu.data.model.HomeLayoutStyle
 import me.weishu.kernelsu.data.model.HomeBadge
 import me.weishu.kernelsu.data.model.LayoutVariant
+import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.data.model.NomountStatus
 import me.weishu.kernelsu.data.model.SupportLinksStyle
 import me.weishu.kernelsu.data.model.SuiStatus
@@ -18,7 +19,9 @@ import me.weishu.kernelsu.data.themestore.ThemeStoreMode
 @Immutable
 data class SettingsUiState(
     val checkUpdate: Boolean = true,
+    val checkPatchUpdate: Boolean = true,
     val checkModuleUpdate: Boolean = true,
+    val githubMirror: Boolean = false,
     val themeMode: Int = 0,
     val keyColor: Int = 0,
     val colorStyle: String = PaletteStyle.TonalSpot.name,
@@ -39,6 +42,7 @@ data class SettingsUiState(
     val supportLinksCustomUrl: String = "",
     val themeStoreMode: String = ThemeStoreMode.UNSET,
     val layoutVariant: String = LayoutVariant.M3E,
+    val uiSkin: String = UiSkin.COUI,
     val hideHomeFingerprint: Boolean = false,
     val hideHomeZygisk: Boolean = false,
     val hideHomeSusfs: Boolean = false,
@@ -132,12 +136,13 @@ internal fun canChangeKernelUmount(status: String, value: Long?, writing: Boolea
 @Immutable
 data class SettingsScreenActions(
     val onSetCheckUpdate: (Boolean) -> Unit,
+    val onSetCheckPatchUpdate: (Boolean) -> Unit,
     val onSetCheckModuleUpdate: (Boolean) -> Unit,
+    val onSetGithubMirror: (Boolean) -> Unit,
     val onOpenTheme: () -> Unit,
     val onOpenLanguage: () -> Unit,
     val onOpenWallpaper: () -> Unit,
     val onOpenGallery: () -> Unit,
-    val onOpenFont: () -> Unit,
     val onOpenThemeStore: () -> Unit,
     val onOpenProfileTemplate: () -> Unit,
     val onSetSuCompatMode: (Int) -> Unit,
@@ -172,6 +177,7 @@ data class SettingsScreenActions(
     val onSetSupportLinksCustomUrl: (String) -> Unit,
     val onSetThemeStoreMode: (String) -> Unit,
     val onSetLayoutVariant: (String) -> Unit,
+    val onSetUiSkin: (String) -> Unit,
     val onSetHideHomeFingerprint: (Boolean) -> Unit,
     val onSetHideHomeZygisk: (Boolean) -> Unit,
     val onSetHideHomeSusfs: (Boolean) -> Unit,

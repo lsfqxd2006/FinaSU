@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Block
@@ -24,6 +25,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.itos.coui.button.Button as CouiButton
+import com.itos.coui.button.CouiButtonDefaults
+import com.itos.coui.button.CouiButtonStyle
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.material.FolkButton
 import me.weishu.kernelsu.ui.component.material.LocalWallpaperSupportingColor
@@ -79,6 +83,15 @@ internal fun StatusInstallButton(
     modifier: Modifier = Modifier,
     label: String = stringResource(R.string.install),
 ) {
+    if (isCouiHomeSkin()) {
+        CouiButton(
+            text = label,
+            onClick = onClick,
+            modifier = modifier,
+            style = CouiButtonStyle.Primary,
+        )
+        return
+    }
     FolkButton(
         onClick = onClick,
         modifier = modifier,
@@ -94,6 +107,17 @@ internal fun StatusJailbreakButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    if (isCouiHomeSkin()) {
+        CouiButton(
+            text = stringResource(R.string.home_jailbreak),
+            onClick = onClick,
+            modifier = modifier,
+            style = CouiButtonStyle.Secondary,
+            colors = CouiButtonDefaults.secondaryColors()
+                .copy(content = MaterialTheme.colorScheme.error),
+        )
+        return
+    }
     FolkButton(
         onClick = onClick,
         modifier = modifier,
@@ -163,10 +187,14 @@ internal fun StatusCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(24.dp),
+                .padding(if (isCouiHomeSkin()) 20.dp else 24.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(statusIcon, contentDescription = statusTitle)
+            Icon(
+                statusIcon,
+                contentDescription = statusTitle,
+                modifier = Modifier.size(if (isCouiHomeSkin()) 28.dp else 24.dp),
+            )
             Spacer(Modifier.width(20.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

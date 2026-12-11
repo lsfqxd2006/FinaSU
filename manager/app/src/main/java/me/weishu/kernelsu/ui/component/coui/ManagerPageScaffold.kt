@@ -1,0 +1,70 @@
+package me.weishu.kernelsu.ui.component.coui
+
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import com.itos.coui.layout.CouiPageDefaults
+
+@Composable
+fun ManagerPageScaffold(
+    title: String,
+    navigationIcon: @Composable () -> Unit = {},
+    actions: @Composable RowScope.() -> Unit = {},
+    snackbarHost: @Composable () -> Unit = {},
+    compact: Boolean = false,
+    content: @Composable (Modifier) -> Unit,
+) {
+    val scrollState = rememberScrollState()
+    val scrollBehavior = rememberManagerTopBarScrollBehavior()
+    val topSpacing = CouiPageDefaults.groupSpacing - LargeTopBarContentSpacing
+    val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+
+    if (compact) {
+        ExpressiveScaffold(
+            topBar = {
+                ManagerTopAppBar(
+                    title = { Text(title) },
+                    navigationIcon = navigationIcon,
+                    actions = actions,
+                    windowInsets = insets,
+                )
+            },
+            snackbarHost = snackbarHost,
+            contentWindowInsets = insets,
+        ) { padding ->
+            content(Modifier.fillMaxSize().padding(padding))
+        }
+        return
+    }
+
+    ExpressiveScaffold(
+        topBar = {
+            ManagerLargeTopAppBar(
+                title = { Text(title) },
+                navigationIcon = navigationIcon,
+                actions = actions,
+                windowInsets = insets,
+                scrollBehavior = scrollBehavior,
+            )
+        },
+        snackbarHost = snackbarHost,
+        contentWindowInsets = insets,
+        topBarScrollBehavior = scrollBehavior,
+    ) { padding ->
+        content(
+            Modifier
+                .fillMaxSize()
+                .nestedScroll(scrollBehavior.nestedScrollConnection)
+                .managerVerticalScroll(scrollState, Modifier.padding(padding).padding(top = topSpacing))
+        )
+    }
+}

@@ -73,17 +73,20 @@ fun NavBarIcon(
         }
     }
 
+    val outlined = destination.iconNotSelected
+    val filled = destination.iconSelected
+
     when (animation) {
         NavIconAnimation.Morph -> MorphIcon(
-            vector = destination.iconNotSelected,
+            vector = outlined,
             selected = isSelected,
             tint = tint,
             modifier = modifier.size(24.dp),
         )
 
         NavIconAnimation.Fade -> FilledNavIcon(
-            outlined = destination.iconNotSelected,
-            filled = destination.iconSelected,
+            outlined = outlined,
+            filled = filled,
             selected = isSelected,
             tint = tint,
             modifier = modifier.size(24.dp),
