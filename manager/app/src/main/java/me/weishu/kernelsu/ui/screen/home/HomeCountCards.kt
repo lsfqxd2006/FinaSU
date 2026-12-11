@@ -169,7 +169,7 @@ private fun CountCardCoui(
                     value = count.toString(),
                     style = FolkType.Title.copy(
                         fontSize = 26.sp,
-                        lineHeight = 32.sp,
+                        lineHeight = 26.sp,
                         fontWeight = FontWeight.SemiBold,
                     ),
                     color = MaterialTheme.colorScheme.onSurface,
