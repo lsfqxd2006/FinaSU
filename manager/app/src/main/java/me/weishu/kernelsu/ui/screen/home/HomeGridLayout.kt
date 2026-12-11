@@ -139,7 +139,7 @@ private fun GridHomeTiles(
                 .fillMaxHeight(),
             pairSpacing = GridTileSpacing,
             // Keep enough room for the label and value in each tile.
-            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
+            contentPadding = PaddingValues(18.dp),
             emphasis = CountCardEmphasis.Value,
             available = countsAvailable,
         )
