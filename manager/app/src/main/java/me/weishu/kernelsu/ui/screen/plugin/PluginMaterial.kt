@@ -774,6 +774,7 @@ internal fun List<Plugin>.matching(query: String): List<Plugin> {
     return filter { plugin ->
         plugin.id.contains(trimmed, ignoreCase = true) ||
             plugin.name.contains(trimmed, ignoreCase = true) ||
+            (plugin.names.pluginLocalizedOrNull()?.contains(trimmed, ignoreCase = true) == true) ||
             plugin.description.contains(trimmed, ignoreCase = true) ||
             plugin.descriptions.values.any { it.contains(trimmed, ignoreCase = true) } ||
             plugin.quickAction?.labels?.values?.any { it.contains(trimmed, ignoreCase = true) } == true

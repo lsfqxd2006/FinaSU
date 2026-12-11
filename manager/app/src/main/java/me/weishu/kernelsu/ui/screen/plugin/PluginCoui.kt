@@ -205,7 +205,9 @@ fun PluginPagerCoui(
         val plugin = uiState.confirmUninstall ?: return@LaunchedEffect
         confirmDialog.showConfirm(
             title = uninstallTitle,
-            content = uninstallConfirmFormat.format(plugin.name.ifBlank { plugin.id }),
+            content = uninstallConfirmFormat.format(
+                plugin.names.pluginLocalizedOrNull() ?: plugin.name.ifBlank { plugin.id }
+            ),
         )
     }
 
@@ -358,7 +360,8 @@ fun PluginPagerCoui(
     uiState.logPlugin?.let { pluginId ->
         val plugin = uiState.plugins.firstOrNull { it.id == pluginId }
         PluginLogSheetCoui(
-            name = plugin?.name?.ifBlank { pluginId } ?: pluginId,
+            name = plugin?.let { it.names.pluginLocalizedOrNull() ?: it.name.ifBlank { it.id } }
+                ?: pluginId,
             text = uiState.logText,
             onDismiss = actions.onDismissLog,
         )
@@ -463,7 +466,7 @@ private fun PluginListCoui(
         CardBannerDialog(
             subject = CardSubject(
                 id = plugin.id,
-                name = plugin.name,
+                name = plugin.names.pluginLocalizedOrNull() ?: plugin.name,
                 version = plugin.version,
                 author = plugin.author,
                 description = plugin.descriptions.pluginLocalizedOrNull() ?: plugin.description,
@@ -526,7 +529,9 @@ private fun PluginCardContentCoui(
     val errorContainer = MaterialTheme.colorScheme.errorContainer
     val onErrorContainer = MaterialTheme.colorScheme.onErrorContainer
 
-    val displayName = customInfo?.name?.takeIf { it.isNotBlank() } ?: plugin.name.ifBlank { plugin.id }
+    val displayName = plugin.names.pluginLocalizedOrNull()
+        ?: customInfo?.name?.takeIf { it.isNotBlank() }
+        ?: plugin.name.ifBlank { plugin.id }
     val displayVersion = customInfo?.version?.takeIf { it.isNotBlank() } ?: plugin.version
     val displayAuthor = customInfo?.author?.takeIf { it.isNotBlank() } ?: plugin.author
     val displayDescription = customInfo?.description?.takeIf { it.isNotBlank() }
@@ -812,7 +817,7 @@ private fun PluginConfigSheetCoui(
         scrollableContent = true,
         titleContent = {
             Text(
-                text = plugin.name.ifBlank { plugin.id },
+                text = plugin.names.pluginLocalizedOrNull() ?: plugin.name.ifBlank { plugin.id },
                 style = rememberCouiTextStyle(CouiTextKind.SheetTitle),
             )
         },
