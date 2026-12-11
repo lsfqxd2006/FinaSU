@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.Person
@@ -172,11 +173,11 @@ private fun CountCardCoui(
                 MorphDigits(
                     value = count.toString(),
                     style = FolkType.Title.copy(
-                        fontSize = 26.sp,
-                        lineHeight = 26.sp,
+                        fontSize = 24.sp,
+                        lineHeight = 24.sp,
                         fontWeight = FontWeight.SemiBold,
                     ),
-                    modifier = Modifier.padding(bottom = 4.dp),
+                    modifier = Modifier.padding(bottom = 6.dp),
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             }
