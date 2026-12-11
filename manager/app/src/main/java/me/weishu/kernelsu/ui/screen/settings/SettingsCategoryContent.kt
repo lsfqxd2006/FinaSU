@@ -268,7 +268,6 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
                 val fontModeItems = fontModes.map { mode ->
                     stringResource(
                         when (mode) {
-                            FontMode.APP_DEFAULT -> R.string.font_mode_app
                             FontMode.SYSTEM_DEFAULT -> R.string.font_mode_system
                             FontMode.CUSTOM -> R.string.font_mode_custom
                         }

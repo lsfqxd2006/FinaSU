@@ -69,7 +69,6 @@ fun SettingPagerCoui(
     val snackBarHost = remember { SnackbarHostState() }
     val showUninstallDialog = rememberSaveable { mutableStateOf(false) }
     val showDisclaimerDialog = rememberSaveable { mutableStateOf(false) }
-    val showDeveloperInfo = rememberSaveable { mutableStateOf(false) }
     val showProfileEditor = remember { mutableStateOf(false) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     val uriHandler = LocalUriHandler.current
@@ -103,9 +102,6 @@ fun SettingPagerCoui(
         actions = {
             ManagerTopBarButton(onClick = { searchOpen = true }) {
                 Icon(CouiIcons.Outlined.Search, contentDescription = stringResource(R.string.settings_search_hint))
-            }
-            ManagerTopBarButton(onClick = { showDeveloperInfo.value = true }) {
-                Icon(CouiIconMapping.infoOutlined, contentDescription = stringResource(R.string.about))
             }
         },
         snackbarHost = {
@@ -210,7 +206,6 @@ fun SettingPagerCoui(
         SettingsDisclaimerDialog(showDisclaimerDialog)
     }
 
-    SettingsDeveloperInfo(showDeveloperInfo)
 }
 
 private val settingsDividerStartIndent: Dp =
