@@ -164,11 +164,11 @@ private fun CountCardCoui(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Spacer(Modifier.height(1.dp))
+                Spacer(Modifier.height(2.dp))
                 MorphDigits(
                     value = count.toString(),
                     style = FolkType.Title.copy(
-                        fontSize = 24.sp,
+                        fontSize = 26.sp,
                         lineHeight = 26.sp,
                         fontWeight = FontWeight.SemiBold,
                     ),
