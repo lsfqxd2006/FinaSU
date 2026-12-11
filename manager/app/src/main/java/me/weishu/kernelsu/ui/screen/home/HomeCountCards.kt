@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.Person
@@ -157,11 +156,7 @@ private fun CountCardCoui(
                 .padding(contentPadding),
             contentAlignment = Alignment.CenterStart,
         ) {
-            Column (
-                // 【改动 1】让 Column 不要撑满高度，而是包裹内容，避免被强制拉伸导致底部裁剪
-                modifier = Modifier.wrapContentHeight(), 
-                verticalArrangement = Arrangement.Center,
-            ){
+            Column {
                 Text(
                     text = label,
                     style = FolkType.Summary.copy(fontWeight = FontWeight.Medium),
@@ -169,15 +164,14 @@ private fun CountCardCoui(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Spacer(Modifier.height(2.dp))
+                Spacer(Modifier.height(1.dp))
                 MorphDigits(
                     value = count.toString(),
                     style = FolkType.Title.copy(
                         fontSize = 24.sp,
-                        lineHeight = 24.sp,
+                        lineHeight = 26.sp,
                         fontWeight = FontWeight.SemiBold,
                     ),
-                    modifier = Modifier.padding(bottom = 6.dp),
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             }
