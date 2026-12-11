@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -157,10 +156,11 @@ private fun CountCardCoui(
                 .padding(contentPadding),
             contentAlignment = Alignment.CenterStart,
         ) {
-            Column(
-                    modifier = Modifier.fillMaxHeight(),
-                    verticalArrangement = Arrangement.Center,
-            ) {
+            Column (
+                // 【改动 1】让 Column 不要撑满高度，而是包裹内容，避免被强制拉伸导致底部裁剪
+                modifier = Modifier.wrapContentHeight(), 
+                verticalArrangement = Arrangement.Center,
+            ){
                 Text(
                     text = label,
                     style = FolkType.Summary.copy(fontWeight = FontWeight.Medium),
@@ -176,7 +176,7 @@ private fun CountCardCoui(
                         lineHeight = 26.sp,
                         fontWeight = FontWeight.SemiBold,
                     ),
-                    modifier = Modifier.padding(bottom = 2.dp),
+                    modifier = Modifier.padding(bottom = 4.dp),
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             }

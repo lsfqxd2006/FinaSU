@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 
 @Composable
@@ -49,14 +48,7 @@ fun MorphDigits(
                     },
                     label = "morphDigit",
                 ) { target ->
-                    Text(
-                       text = target.toString(),
-                       style = style.copy(
-                           platformStyle = PlatformTextStyle(includeFontPadding = false)
-                       ),
-                       color = color,
-                       maxLines = 1,
-                   )
+                    Text(text = target.toString(), style = style, color = color, maxLines = 1)
                 }
             }
         }
