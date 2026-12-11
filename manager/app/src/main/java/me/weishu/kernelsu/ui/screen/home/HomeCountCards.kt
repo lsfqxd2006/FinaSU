@@ -156,7 +156,10 @@ private fun CountCardCoui(
                 .padding(contentPadding),
             contentAlignment = Alignment.CenterStart,
         ) {
-            Column {
+            Column(
+                    modifier = Modifier.fillMaxHeight(),
+                    verticalArrangement = Arrangement.Center,
+            ) {
                 Text(
                     text = label,
                     style = FolkType.Summary.copy(fontWeight = FontWeight.Medium),
@@ -172,6 +175,7 @@ private fun CountCardCoui(
                         lineHeight = 26.sp,
                         fontWeight = FontWeight.SemiBold,
                     ),
+                    modifier = Modifier.padding(bottom = 2.dp),
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             }

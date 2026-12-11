@@ -48,7 +48,14 @@ fun MorphDigits(
                     },
                     label = "morphDigit",
                 ) { target ->
-                    Text(text = target.toString(), style = style, color = color, maxLines = 1)
+                    Text(
+                       text = target.toString(),
+                       style = style.copy(
+                           platformStyle = PlatformTextStyle(includeFontPadding = false)
+                       ),
+                       color = color,
+                       maxLines = 1,
+                   )
                 }
             }
         }
