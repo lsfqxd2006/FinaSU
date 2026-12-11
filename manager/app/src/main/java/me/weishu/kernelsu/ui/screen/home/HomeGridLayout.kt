@@ -37,6 +37,7 @@ import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
@@ -50,6 +51,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -61,9 +64,11 @@ import androidx.compose.ui.unit.sp
 import me.weishu.kernelsu.ui.util.useFullFeaturedLayout
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.SurfaceOptionsDialog
+import me.weishu.kernelsu.ui.component.material.LocalWallpaperSupportingColor
 import me.weishu.kernelsu.ui.theme.FolkType
 import me.weishu.kernelsu.ui.theme.FolkShape
 import me.weishu.kernelsu.ui.theme.isInDarkTheme
+import me.weishu.kernelsu.ui.util.contrastRatio
 import me.weishu.kernelsu.wallpaper.AnimatedFileImage
 import me.weishu.kernelsu.wallpaper.WallpaperConfig
 import me.weishu.kernelsu.wallpaper.WallpaperManager
@@ -90,41 +95,28 @@ internal fun GridHomeContent(
     val countsAvailable = useFullFeaturedLayout() && state.isRootAvailable
     if (isCouiHomeSkin() && !isWideLayout(withOrientation = true)) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val tileSize = (maxWidth - GridTileSpacing) / 2
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(tileSize),
-                horizontalArrangement = Arrangement.spacedBy(GridTileSpacing)
-            ) {
-                GridStatusCard(
-                    state = state,
-                    actions = actions,
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
-                )
-                CountCardPair(
-                    superuserCount = superuserCount,
-                    moduleEnabledCount = moduleEnabledCount,
-                    onOpenSuperUser = actions.onOpenSuperUser,
-                    onOpenModule = actions.onOpenModule,
-                    layout = CountCardLayout.Vertical,
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
-                    pairSpacing = GridTileSpacing,
-                    // Keep enough room for the label and value in each tile.
-                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
-                    emphasis = CountCardEmphasis.Value,
-                    available = countsAvailable,
-                )
-            }
+            val squareHeight = ((maxWidth - GridTileSpacing) / 2).coerceAtLeast(0.dp)
+            GridHomeTiles(
+                state, actions, superuserCount, moduleEnabledCount, countsAvailable,
+                modifier = Modifier.heightIn(min = squareHeight),
+            )
         }
-        return
+    } else {
+        GridHomeTiles(state, actions, superuserCount, moduleEnabledCount, countsAvailable)
     }
+}
+
+@Composable
+private fun GridHomeTiles(
+    state: HomeUiState,
+    actions: HomeActions,
+    superuserCount: Int,
+    moduleEnabledCount: Int,
+    countsAvailable: Boolean,
+    modifier: Modifier = Modifier,
+) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(GridTileSpacing)
@@ -278,38 +270,40 @@ private fun GridStatusCard(
                 )
             }
             if (isCouiHomeSkin()) {
+                val titleColor = LocalContentColor.current
+                val summaryColor = when {
+                    backgroundUri != null -> titleColor.copy(alpha = 0.7f)
+                    workCardStyle.wallpaperRole != null -> LocalWallpaperSupportingColor.current ?: titleColor
+                    else -> titleColor.copy(alpha = 0.75f).compositeOver(containerColor).let {
+                        if (contrastRatio(it.toArgb(), containerColor.toArgb()) >= 4.5) it else titleColor
+                    }
+                }
                 val watermarkTint = when {
-                    backgroundUri != null -> contentColor.copy(alpha = 0.5f)
-                    ksuActive && hookFailed -> MaterialTheme.colorScheme.error.copy(alpha = 0.6f)
-                    ksuActive -> MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
-                    else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                    backgroundUri != null -> titleColor.copy(alpha = 0.5f)
+                    ksuActive && hookFailed && workCardStyle.wallpaperRole != null ->
+                        MaterialTheme.colorScheme.error.copy(alpha = 0.6f)
+                    ksuActive && !hookFailed && workCardStyle.wallpaperRole == null ->
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.8f).let {
+                            if (contrastRatio(it.compositeOver(containerColor).toArgb(), containerColor.toArgb()) >= 2.0) it
+                            else titleColor.copy(alpha = 0.24f)
+                        }
+                    else -> titleColor.copy(alpha = 0.24f)
                 }
                 if (!workCardSurface.hasFlag(SurfaceFlag.HideIcon)) {
-                    Icon(
-                        imageVector = couiStatusIcon,
-                        contentDescription = statusTitle,
-                        tint = watermarkTint,
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .offset(x = 38.dp, y = 45.dp)
-                            .size(170.dp),
-                    )
+                    Box(Modifier.matchParentSize(), contentAlignment = Alignment.BottomEnd) {
+                        Icon(
+                            imageVector = couiStatusIcon,
+                            contentDescription = statusTitle,
+                            tint = watermarkTint,
+                            modifier = Modifier.offset(x = 38.dp, y = 45.dp).size(170.dp),
+                        )
+                    }
                 }
                 Column(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(16.dp)
                 ) {
-                    val titleColor = if (backgroundUri != null) {
-                        contentColor
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    }
-                    val summaryColor = if (backgroundUri != null) {
-                        contentColor.copy(alpha = 0.7f)
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    }
                     if (!workCardSurface.hasFlag(SurfaceFlag.HideText)) {
                         Text(
                             text = statusTitle,
