@@ -93,6 +93,7 @@ import com.itos.coui.backdrop.couiBackdrop
 import com.itos.coui.backdrop.rememberCouiBackdrop
 import io.github.fletchmckee.liquid.LiquidState
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -260,7 +261,6 @@ open class MainActivity : FragmentActivity() {
         setContent {
             val viewModel = viewModel<MainActivityViewModel>()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-            val selectedMainPage by viewModel.selectedMainPage.collectAsStateWithLifecycle()
             val appSettings = uiState.appSettings
             val darkMode = appSettings.colorMode.isDark || (appSettings.colorMode.isSystem && isSystemInDarkTheme())
             androidx.compose.runtime.LaunchedEffect(Unit) {
@@ -294,7 +294,12 @@ open class MainActivity : FragmentActivity() {
 
             val capability by CapabilityRepository.state.collectAsStateWithLifecycle()
             val authenticationSession = rememberAuthenticationSession(this@MainActivity, ksuApp.securityRepository)
-            val wallpaperPage = wallpaperPageFor(navigator.backStack, selectedMainPage)
+            val wallpaperPage = if (WallpaperConfig.enabled && WallpaperConfig.multiBackgroundEnabled) {
+                val selectedMainPage by viewModel.selectedMainPage.collectAsStateWithLifecycle()
+                wallpaperPageFor(navigator.backStack, selectedMainPage)
+            } else {
+                WallpaperConfig.PAGE_HOME
+            }
             // Deterministic entry for verification: am start ... --es route sui_permissions
             val requestedRoute = intent.getStringExtra("route")
             val fakeRequest = intent.getStringExtra("fake_request")
@@ -750,21 +755,15 @@ fun MainScreen(
     }
     PagerSyncEffects(mainPagerState, destinations, onPageChanged)
 
-    // A destination that was hidden releases its slot; the others move up instead of the user
-    // being thrown to another page.
-    LaunchedEffect(destinations) {
-        mainPagerState.syncToDestinations()
-    }
-
     val floatingBarRevision = FloatingBarConfig.revision.collectAsStateWithLifecycle().value
     val navMode = remember(navModeRevision) { NavModeConfig.mode }
     val floatingBarEnabled = isFullFeatured &&
-           (LocalUiSkin.current == UiSkin.COUI || navMode == NavMode.Floating)
+        (LocalUiSkin.current == UiSkin.COUI || navMode == NavMode.Floating)
     val floatingBarStyle = remember(floatingBarRevision) { FloatingBarConfig.style }
     val floatingBarCompact = remember(floatingBarRevision) { FloatingBarConfig.compact }
     val floatingBarGlassEnabled = floatingBarEnabled &&
-         remember(floatingBarRevision) { FloatingBarConfig.glass } &&
-         isRealTimeBlurAvailable()
+        remember(floatingBarRevision) { FloatingBarConfig.glass } &&
+        isRealTimeBlurAvailable()
     val floatingLiquidState = if (floatingBarGlassEnabled) rememberNavBarGlassLiquidState() else null
     val floatingAutoHide = remember(floatingBarRevision) { FloatingBarConfig.autoHide }
     val floatingSwipeHide = remember(floatingBarRevision) { FloatingBarConfig.swipeHide }
@@ -773,7 +772,7 @@ fun MainScreen(
         autoHide = floatingAutoHide,
         swipeHide = floatingSwipeHide,
     )
-    
+
     MainScreenBackHandler(
         mainState = mainPagerState,
         navController = navController,
@@ -785,11 +784,26 @@ fun MainScreen(
     ) {
         val contentReady = rememberContentReady()
         val renderPagerPages = contentReady || mainPagerState.isNavigating
+        var pagerWarmed by remember { mutableStateOf(false) }
+        LaunchedEffect(contentReady, isFullFeatured, mainPagerState) {
+            if (contentReady && isFullFeatured) {
+                delay(250)
+                pagerWarmed = true
+            } else {
+                pagerWarmed = false
+            }
+        }
+
         val pagerContent = @Composable { bottomInnerPadding: Dp ->
             Box(modifier = Modifier.navBarLiquefiable(floatingLiquidState)) {
                 HorizontalPager(
                     state = mainPagerState.pagerState,
-                    beyondViewportPageCount = if (renderPagerPages) 1 else 0,
+                    beyondViewportPageCount = when {
+                        !isFullFeatured -> 0
+                        pagerWarmed -> destinations.lastIndex
+                        renderPagerPages -> 1
+                        else -> 0
+                    },
                     overscrollEffect = null,
                     userScrollEnabled = userScrollEnabled,
                     pageNestedScrollConnection = pageNestedScrollConnection(
@@ -960,12 +974,12 @@ private fun PagerSyncEffects(
     destinations: List<BottomBarDestination>,
     onPageChanged: (Int) -> Unit,
 ) {
-    val livePage = mainPagerState.pagerState.currentPage
-    LaunchedEffect(livePage) {
-        destinations.getOrNull(livePage)?.let { onPageChanged(it.ordinal) }
-    }
-    LaunchedEffect(livePage) {
-        mainPagerState.syncPage()
+    LaunchedEffect(mainPagerState, destinations, onPageChanged) {
+        mainPagerState.syncToDestinations()
+        snapshotFlow { mainPagerState.pagerState.settledPage }.collect { settledPage ->
+            mainPagerState.syncPage()
+            destinations.getOrNull(settledPage)?.let { onPageChanged(it.ordinal) }
+        }
     }
 }
 
