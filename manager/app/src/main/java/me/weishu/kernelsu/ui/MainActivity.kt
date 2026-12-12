@@ -800,7 +800,7 @@ fun MainScreen(
                     state = mainPagerState.pagerState,
                     beyondViewportPageCount = when {
                         !isFullFeatured -> 0
-                        pagerWarmed -> destinations.lastIndex
+                        pagerWarmed || mainPagerState.pagerState.isScrollInProgress -> destinations.lastIndex
                         renderPagerPages -> 1
                         else -> 0
                     },
@@ -976,9 +976,9 @@ private fun PagerSyncEffects(
 ) {
     LaunchedEffect(mainPagerState, destinations, onPageChanged) {
         mainPagerState.syncToDestinations()
-        snapshotFlow { mainPagerState.pagerState.settledPage }.collect { settledPage ->
+        snapshotFlow { mainPagerState.pagerState.targetPage }.collect { targetPage ->
             mainPagerState.syncPage()
-            destinations.getOrNull(settledPage)?.let { onPageChanged(it.ordinal) }
+            destinations.getOrNull(targetPage)?.let { onPageChanged(it.ordinal) }
         }
     }
 }
