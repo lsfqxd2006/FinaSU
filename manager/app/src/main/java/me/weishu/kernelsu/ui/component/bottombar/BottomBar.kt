@@ -87,7 +87,7 @@ class MainPagerState(
 
     fun syncPage() {
         if (isNavigating) return
-        val settled = destinations.getOrNull(pagerState.settledPage) ?: return
+        val settled = destinations.getOrNull(pagerState.targetPage) ?: return
         if (settled != selectedDestination) {
             selectedDestination = settled
         }
