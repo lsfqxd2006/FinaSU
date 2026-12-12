@@ -976,9 +976,16 @@ private fun PagerSyncEffects(
 ) {
     LaunchedEffect(mainPagerState, destinations, onPageChanged) {
         mainPagerState.syncToDestinations()
-        snapshotFlow { mainPagerState.pagerState.targetPage }.collect { targetPage ->
+        
+        // 将 currentPage 和 settledPage 合并监听
+        snapshotFlow { 
+            Pair(mainPagerState.pagerState.currentPage, mainPagerState.pagerState.settledPage) 
+        }.collect { (currentPage, settledPage) ->
+            // 1. 高亮切换：用内部的 currentPage 驱动（过半才切，防闪切）
             mainPagerState.syncPage()
-            destinations.getOrNull(targetPage)?.let { onPageChanged(it.ordinal) }
+            
+            // 2. 持久化保存：用 settledPage 驱动，保证存下来的是真正停稳的页
+            destinations.getOrNull(settledPage)?.let { onPageChanged(it.ordinal) }
         }
     }
 }
