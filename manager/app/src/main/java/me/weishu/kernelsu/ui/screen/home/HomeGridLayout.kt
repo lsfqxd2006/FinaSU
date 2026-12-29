@@ -273,102 +273,71 @@ private fun GridStatusCard(
                         },
                 )
             }
-            if (isCouiHomeSkin()) {
-                val titleColor = LocalContentColor.current
-                val summaryColor = when {
-                    backgroundUri != null -> titleColor.copy(alpha = 0.7f)
-                    workCardStyle.wallpaperRole != null -> LocalWallpaperSupportingColor.current ?: titleColor
-                    else -> titleColor.copy(alpha = 0.75f).compositeOver(containerColor).let {
-                        if (contrastRatio(it.toArgb(), containerColor.toArgb()) >= 4.5) it else titleColor
+            val titleColor = LocalContentColor.current
+            val summaryColor = when {
+                backgroundUri != null -> titleColor.copy(alpha = 0.7f)
+                workCardStyle.wallpaperRole != null -> LocalWallpaperSupportingColor.current ?: titleColor
+                else -> titleColor.copy(alpha = 0.75f).compositeOver(containerColor).let {
+                    if (contrastRatio(it.toArgb(), containerColor.toArgb()) >= 4.5) it else titleColor
+                }
+            }
+            val watermarkTint = when {
+                backgroundUri != null -> titleColor.copy(alpha = 0.5f)
+                ksuActive && hookFailed && workCardStyle.wallpaperRole != null ->
+                    MaterialTheme.colorScheme.error.copy(alpha = 0.6f)
+                ksuActive && !hookFailed && workCardStyle.wallpaperRole == null ->
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.8f).let {
+                        if (contrastRatio(it.compositeOver(containerColor).toArgb(), containerColor.toArgb()) >= 2.0) it
+                        else titleColor.copy(alpha = 0.24f)
                     }
+                else -> titleColor.copy(alpha = 0.24f)
+            }
+
+            if (!workCardSurface.hasFlag(SurfaceFlag.HideIcon)) {
+                Box(Modifier.matchParentSize(), contentAlignment = Alignment.BottomEnd) {
+                    Icon(
+                        imageVector = couiStatusIcon,
+                        contentDescription = statusTitle,
+                        tint = watermarkTint,
+                        modifier = Modifier.offset(x = 38.dp, y = 45.dp).size(170.dp),
+                    )
                 }
-                val watermarkTint = when {
-                    backgroundUri != null -> titleColor.copy(alpha = 0.5f)
-                    ksuActive && hookFailed && workCardStyle.wallpaperRole != null ->
-                        MaterialTheme.colorScheme.error.copy(alpha = 0.6f)
-                    ksuActive && !hookFailed && workCardStyle.wallpaperRole == null ->
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.8f).let {
-                            if (contrastRatio(it.compositeOver(containerColor).toArgb(), containerColor.toArgb()) >= 2.0) it
-                            else titleColor.copy(alpha = 0.24f)
-                        }
-                    else -> titleColor.copy(alpha = 0.24f)
+            }
+
+            Column(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(16.dp)
+            ) {
+                if (!workCardSurface.hasFlag(SurfaceFlag.HideText)) {
+                    Text(
+                        text = statusTitle,
+                        style = FolkType.Title.copy(
+                            fontSize = 20.sp,
+                            lineHeight = 26.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        ),
+                        color = titleColor,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = statusSummary,
+                        style = FolkType.Caption.copy(fontWeight = FontWeight.Medium),
+                        color = summaryColor,
+                    )
                 }
-                if (!workCardSurface.hasFlag(SurfaceFlag.HideIcon)) {
-                    Box(Modifier.matchParentSize(), contentAlignment = Alignment.BottomEnd) {
-                        Icon(
-                            imageVector = couiStatusIcon,
-                            contentDescription = statusTitle,
-                            tint = watermarkTint,
-                            modifier = Modifier.offset(x = 38.dp, y = 45.dp).size(170.dp),
-                        )
-                    }
-                }
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(16.dp)
-                ) {
-                    if (!workCardSurface.hasFlag(SurfaceFlag.HideText)) {
+                if (workingMode.isNotEmpty()) {
+                    if (!workCardSurface.hasFlag(SurfaceFlag.HideMode)) {
+                        Spacer(Modifier.height(4.dp))
                         Text(
-                            text = statusTitle,
-                            style = FolkType.Title.copy(
-                                fontSize = 20.sp,
-                                lineHeight = 26.sp,
-                                fontWeight = FontWeight.SemiBold,
-                            ),
-                            color = titleColor,
-                        )
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            text = statusSummary,
+                            text = "<${badgeOverride ?: workingMode}>",
                             style = FolkType.Caption.copy(fontWeight = FontWeight.Medium),
                             color = summaryColor,
                         )
                     }
-                    if (workingMode.isNotEmpty()) {
-                        if (!workCardSurface.hasFlag(SurfaceFlag.HideMode)) {
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                text = "<${badgeOverride ?: workingMode}>",
-                                style = FolkType.Caption.copy(fontWeight = FontWeight.Medium),
-                                color = summaryColor,
-                            )
-                        }
-                    } else if (notInstalled && state.isSELinuxPermissive) {
-                        Spacer(Modifier.height(10.dp))
-                        StatusJailbreakButton(onClick = actions.onJailbreakClick)
-                    }
-                }
-            } else {
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    if (!workCardSurface.hasFlag(SurfaceFlag.HideText)) {
-                        Text(
-                            text = statusTitle,
-                            style = FolkType.Title
-                        )
-                    }
-                    if (workingMode.isNotEmpty()) {
-                        if (!workCardSurface.hasFlag(SurfaceFlag.HideMode)) {
-                            HomeModeBadge(badgeOverride ?: workingMode)
-                        }
-                    } else if (notInstalled && state.isSELinuxPermissive) {
-                        StatusJailbreakButton(onClick = actions.onJailbreakClick)
-                    }
-                }
-                if (!workCardSurface.hasFlag(SurfaceFlag.HideIcon)) {
-                    Icon(
-                        imageVector = statusIcon,
-                        contentDescription = statusTitle,
-                        tint = contentColor,
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .size(48.dp)
-                    )
+                } else if (notInstalled && state.isSELinuxPermissive) {
+                    Spacer(Modifier.height(10.dp))
+                    StatusJailbreakButton(onClick = actions.onJailbreakClick)
                 }
             }
             if (backgroundUri != null && reduceMotion && pressed) {
