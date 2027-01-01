@@ -294,12 +294,19 @@ private fun GridStatusCard(
             }
 
             if (!workCardSurface.hasFlag(SurfaceFlag.HideIcon)) {
+                val watermarkModifier = if (isCouiHomeSkin()) {
+                    // Coui：保持原样
+                    Modifier.offset(x = 38.dp, y = 45.dp).size(170.dp)
+                } else {
+                    // Material：同比例缩小到 160dp
+                    Modifier.offset(x = 36.dp, y = 42.dp).size(160.dp)
+                }
                 Box(Modifier.matchParentSize(), contentAlignment = Alignment.BottomEnd) {
                     Icon(
                         imageVector = couiStatusIcon,
                         contentDescription = statusTitle,
                         tint = watermarkTint,
-                        modifier = Modifier.offset(x = 38.dp, y = 45.dp).size(170.dp),
+                        modifier = watermarkModifier,
                     )
                 }
             }
