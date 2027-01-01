@@ -44,7 +44,7 @@
 #include "ksu.h"
 #include "util.h"
 
-#if defined(__aarch64__) && !defined(CONFIG_KSU_SUSFS_SUS_PATH)
+#if defined(__aarch64__) && defined(__NR_openat2) && !defined(CONFIG_KSU_SUSFS_SUS_PATH)
 
 #ifndef fd_file
 #define fd_file(fd) ((fd).file)
@@ -696,8 +696,10 @@ static bool ph_path_is_marked(int dfd, const char __user *filename, const struct
         lookup |= LOOKUP_BENEATH;
     if (how->resolve & RESOLVE_IN_ROOT)
         lookup |= LOOKUP_IN_ROOT;
+#if defined(RESOLVE_CACHED) && defined(LOOKUP_CACHED)
     if (how->resolve & RESOLVE_CACHED)
         lookup |= LOOKUP_CACHED;
+#endif
     ret = user_path_at(dfd, filename, lookup, &path);
     if (ret)
         return false;
