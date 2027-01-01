@@ -2,6 +2,7 @@
 #include <linux/module.h>
 #include <linux/fs.h>
 #include <linux/namei.h>
+#include <linux/ratelimit.h>
 #include <linux/fsnotify_backend.h>
 #include <linux/sched.h>
 #include <linux/slab.h>
@@ -59,8 +60,7 @@ static void ksu_defer_track_throne(void)
             kfree(cb);
         }
     }
-    pr_warn("defer track_throne failed, run it inline\n");
-    track_throne(false);
+    pr_warn_ratelimited("packages.list scan could not be queued\n");
 }
 
 static int ksu_handle_package_event(u32 mask, const struct qstr *file_name)
@@ -93,6 +93,7 @@ static const struct fsnotify_ops ksu_ops = {
 static int add_mark_on_inode(struct inode *inode, u32 mask, struct fsnotify_mark **out)
 {
     struct fsnotify_mark *m;
+    int ret;
 
     m = kzalloc(sizeof(*m), GFP_KERNEL);
     if (!m)
@@ -101,7 +102,12 @@ static int add_mark_on_inode(struct inode *inode, u32 mask, struct fsnotify_mark
     fsnotify_init_mark(m, g);
     m->mask = mask;
 
-    if (fsnotify_add_inode_mark(m, inode, 0)) {
+#ifdef KSU_FSNOTIFY_LEGACY_ADD_MARK
+    ret = fsnotify_add_mark(m, inode, NULL, 0);
+#else
+    ret = fsnotify_add_inode_mark(m, inode, 0);
+#endif
+    if (ret) {
         fsnotify_put_mark(m);
         return -EINVAL;
     }
