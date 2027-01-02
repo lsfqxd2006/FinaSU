@@ -232,8 +232,10 @@ class SettingsRepositoryImpl : SettingsRepository {
         set(value) = prefs.edit { putString("layout_variant", LayoutVariant.fromValue(value)) }
 
     override var uiSkin: String
-        get() = UiSkin.fromValue(prefs.getString("ui_skin", UiSkin.MATERIAL))
-        set(value) = prefs.edit { putString("ui_skin", UiSkin.fromValue(value)) }
+        get() = UiSkin.effective(prefs.getString("ui_skin", UiSkin.MATERIAL))
+        set(value) {
+            if (UiSkin.supportsCoui()) prefs.edit { putString("ui_skin", UiSkin.fromValue(value)) }
+        }
 
     override var moduleSortGroups: Set<ModuleSortGroup>
         get() = ModuleSortPriorityStore.decode(prefs.getString(ModuleSortPriorityStore.Key, null))
@@ -499,6 +501,16 @@ class SettingsRepositoryImpl : SettingsRepository {
             entries.values.sortedBy { it.label.lowercase() }
         }
     }
+
+    override suspend fun suiAppMode(uid: Int): Result<Int> = withContext(Dispatchers.IO) {
+        runCatching {
+            val service = SuiBridge.service() ?: error("sui_bridge_unavailable")
+            service.getFlagsForUid(uid, SuiApp.MODE_MASK)
+        }
+    }
+
+    override fun suiRequestsShizuku(packageName: String): Boolean =
+        requestsShizuku(ksuApp.packageManager, packageName)
 
     override suspend fun setSuiAppMode(uid: Int, mode: Int): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
