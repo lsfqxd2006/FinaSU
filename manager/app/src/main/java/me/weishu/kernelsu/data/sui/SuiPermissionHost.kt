@@ -52,6 +52,9 @@ object SuiPermissionHost {
     private val _pending = MutableStateFlow<SuiPermissionRequest?>(null)
     val pending: StateFlow<SuiPermissionRequest?> = _pending.asStateFlow()
 
+    /** Unanswered requests in arrival order; the first one is [pending]. */
+    private val queue = mutableListOf<SuiPermissionRequest>()
+
     private var registered = false
     private var appContext: Context? = null
 
@@ -88,14 +91,33 @@ object SuiPermissionHost {
         }
     }
 
-    /** Answers the pending request; a no-op when nothing is waiting. */
-    fun reply(decision: SuiPermissionDecision) {
-        val request = _pending.value ?: return
-        answer(request, decision)
+    /** Waits behind other apps' requests; a newer request from the same app replaces its older one. */
+    @Synchronized
+    fun enqueue(request: SuiPermissionRequest) {
+        val previous = queue.firstOrNull()
+        val index = queue.indexOfFirst { it.uid == request.uid && it.packageName == request.packageName }
+        if (index < 0) queue += request else queue[index] = request
+        val head = queue.first()
+        _pending.value = head
+        if (head !== previous) appContext?.let { postNotification(it, head) }
     }
 
-    private fun answer(request: SuiPermissionRequest, decision: SuiPermissionDecision) {
-        _pending.value = null
+    @Synchronized
+    private fun dequeue(request: SuiPermissionRequest): Boolean {
+        val wasHead = queue.firstOrNull() == request
+        if (!queue.remove(request)) return false
+        val head = queue.firstOrNull()
+        _pending.value = head
+        if (wasHead) appContext?.let { context ->
+            cancelNotification(context, request)
+            head?.let { postNotification(context, it) }
+        }
+        return true
+    }
+
+    /** Answers [request] and shows the next one; a no-op when it is no longer waiting. */
+    fun reply(request: SuiPermissionRequest, decision: SuiPermissionDecision) {
+        if (!dequeue(request)) return
         Log.i(
             TAG,
             "answering ${request.packageName}: allowed=${decision.allowed} " +
@@ -144,9 +166,17 @@ object SuiPermissionHost {
             .setContentIntent(pending)
             .build()
         try {
-            manager.notify(request.requestCode, notification)
+            manager.notify(request.uid, notification)
         } catch (t: Throwable) {
             Log.w(TAG, "cannot post the Sui request notification: $t")
+        }
+    }
+
+    private fun cancelNotification(context: Context, request: SuiPermissionRequest) {
+        try {
+            context.getSystemService(NotificationManager::class.java)?.cancel(request.uid)
+        } catch (t: Throwable) {
+            Log.w(TAG, "cannot cancel the Sui request notification: $t")
         }
     }
 
@@ -154,10 +184,8 @@ object SuiPermissionHost {
         context.getSystemService(NotificationManager::class.java)?.areNotificationsEnabled() == true
 
     /** Verification hook: lets a debug launch show the prompt without a requesting app. */
-    fun fake(packageName: String) {
-        val request = SuiPermissionRequest(10547, 0, packageName, 1)
-        _pending.value = request
-        appContext?.let { postNotification(it, request) }
+    fun fake(packageName: String, pid: Int = 0, requestCode: Int = 1) {
+        enqueue(SuiPermissionRequest(10547, pid, packageName, requestCode))
     }
 
     private val application = object : IShizukuApplication.Stub() {
@@ -178,9 +206,7 @@ object SuiPermissionHost {
                 packageName = requestPackageName.orEmpty(),
                 requestCode = requestCode,
             )
-            _pending.value = request
-            // The app may not be in front, and Android blocks background activity starts here.
-            appContext?.let { postNotification(it, request) }
+            enqueue(request)
         }
 
         override fun dispatchServerBinder(
